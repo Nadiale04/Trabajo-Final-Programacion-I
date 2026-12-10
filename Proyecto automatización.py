@@ -1,69 +1,70 @@
-
 # PROYECTO: AUTOMATIZACIÓN DE CONTROL DE GASTOS OPERATIVOS
 # EMPRESA: VELOCE LOGÍSTICA S.A.
 
-# 1. DEFINICIÓN DEL TOPE PRESUPUESTARIO (Según Capítulo 1)
-TOPE_DIARIO = 2000.00 
+dias=["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
 
-# 2. DATOS DE ENTRADA (Simulando los gastos de Lunes a Domingo)
-# Se asume que el área de Operaciones ya recopiló los montos.
-# Nota: Se incluye un monto negativo (-50) a propósito para probar la validación.
-gastos_semana = [1500.00, 2100.00, 1800.00, 2500.00, 1900.00, 2200.00, 1700.00]
+def calcular_gastos_diarios(combustible, peajes):
+    gastos_diarios = [0]*len(combustible)
+    for i in range(len(combustible)):
+        gastos_diarios[i]=(combustible[i] + peajes[i])
+    return gastos_diarios
 
-def procesar_gastos_veloce(lista_gastos, tope):
-    """
-    Procesa la lista de gastos, calcula el total y detecta excesos.
-    """
-    total_semanal = 0.0
-    dias_con_exceso = []
-    dias_semana = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
-    
-    print("--- INICIANDO PROCESAMIENTO DE GASTOS (VELOCE LOGÍSTICA) ---")
-    
-    # 3. ESTRUCTURA REPETITIVA (Bucle for)
-    for i in range(len(lista_gastos)):
-        gasto_dia = lista_gastos[i]
-        nombre_dia = dias_semana[i]
-        
-        # VALIDACIÓN DE MONTOS POSITIVOS (Según Capítulo 3)
-        if gasto_dia < 0:
-            print(f"⚠️ ERROR: El gasto del {nombre_dia} es negativo ({gasto_dia}). Se omitirá este registro.")
-            continue # Salta a la siguiente iteración
-        
-        # Acumulación del gasto semanal
-        total_semanal += gasto_dia
-        
-        # 4. ESTRUCTURA SELECTIVA (Condicional if/else)
-        if gasto_dia > tope:
-            dias_con_exceso.append(nombre_dia)
-            
-    return total_semanal, dias_con_exceso
 
-def generar_reporte_gerencial(total, alertas, tope):
-    """
-    Genera el reporte estructurado en consola (Según Capítulo 2)
-    """
-    print("\n=============================================")
-    print("      REPORTE GERENCIAL DE GASTOS SEMANALES")
-    print("=============================================")
-    print(f"Tope diario permitido: S/ {tope:.2f}")
-    print(f"Monto Total Gastado en la semana: S/ {total:.2f}")
-    
-    # Cálculo del promedio (Mencionado en el Capítulo 1)
-    promedio = total / 7
-    print(f"Promedio diario de gasto: S/ {promedio:.2f}")
-    
-    print("\n--- ALERTAS DE DESVIACIÓN PRESUPUESTARIA ---")
-    if len(alertas) > 0:
-        print("Los siguientes días superaron el tope establecido:")
-        for dia in alertas:
-            print(f"  ❌ {dia}")
-        print("\n* Acción requerida: Gerencia debe emitir facturas de respaldo.")
+def calcular_total(gastos):
+    total = 0
+    for i in range(len(gastos)):
+        total = total + gastos[i]
+    return total
+
+
+def calcular_promedio(gastos):
+    promedio = calcular_total(gastos) / len(gastos)
+    return promedio
+
+
+def detectar_alertas(gastos, tope):
+    excesos = [0]*len(gastos)
+    for i in range(len(gastos)):
+        if gastos[i] > tope:
+            excesos[i] = gastos[i] - tope
+    return excesos
+
+def mostrar_reporte(combustible, peajes, gastos, tope):
+    excesos =detectar_alertas(gastos, tope)
+
+    #Contar cuántos días superaron el tope
+    cantidad_alertas = 0
+    for i in range(0,len(excesos),1):
+        if excesos[i] > 0:
+            cantidad_alertas = cantidad_alertas + 1
+
+    print("=" * 50)
+    print("REPORTE SEMANAL DE GASTOS-VELOCE LOGÍSTICA S.A.")
+    print("=" * 50)
+    print(f"Total combustible                 : S/ {calcular_total(combustible):,.2f}")
+    print(f"Total peajes                      : S/ {calcular_total(peajes):,.2f}")
+    print(f"Total gastado en la semana        : S/ {calcular_total(gastos):,.2f}")
+    print(f"Promedio diario                   : S/ {calcular_promedio(gastos):,.2f}")
+    print(f"Tope diario permitido             : S/ {tope:,.2f}")
+
+    if cantidad_alertas==0:
+        print("Ningún día superó el tope. No se requieren facturas de respaldo.")
     else:
-        print("  ✅ Ningún día superó el tope presupuestario.")
-    print("=============================================\n")
+        print("ALERTA:", cantidad_alertas, "día(s) superaron el tope:")
+        for i in range(0,len(excesos),1):
+            if excesos[i] > 0:
+                print(f"  - {dias[i]}: S/ {gastos[i]:,.2f} (excede por S/ {excesos[i]:,.2f})")
+        print("Gerencia debe emitir las facturas de respaldo de estos días.")
 
-# 5. EJECUCIÓN DEL SCRIPT
-if __name__ == "__main__":
-    total_semana, lista_alertas = procesar_gastos_veloce(gastos_semana, TOPE_DIARIO)
-    generar_reporte_gerencial(total_semana, lista_alertas, TOPE_DIARIO)
+def main():
+    #Datos de entrada
+    combustible=[1500.50, 1750.00, 1600.75, 1900.20, 1500.00, 1300.30, 900.00]
+    peajes=[350.00, 460.00, 375.00, 440.00, 390.00, 320.00, 250.00]
+    tope_diario=2000.00
+
+    # Proceso
+    gastos=calcular_gastos_diarios(combustible, peajes)
+    mostrar_reporte(combustible, peajes, gastos, tope_diario)
+
+
+main()
