@@ -1,14 +1,11 @@
 # PROYECTO: AUTOMATIZACIÓN DE CONTROL DE GASTOS OPERATIVOS
 # EMPRESA: VELOCE LOGÍSTICA S.A.
 
-dias=["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
-
 def calcular_gastos_diarios(combustible, peajes):
     gastos_diarios = [0]*len(combustible)
     for i in range(len(combustible)):
         gastos_diarios[i]=(combustible[i] + peajes[i])
     return gastos_diarios
-
 
 def calcular_total(gastos):
     total = 0
@@ -16,11 +13,9 @@ def calcular_total(gastos):
         total = total + gastos[i]
     return total
 
-
 def calcular_promedio(gastos):
     promedio = calcular_total(gastos) / len(gastos)
     return promedio
-
 
 def detectar_alertas(gastos, tope):
     excesos = [0]*len(gastos)
@@ -58,6 +53,7 @@ def mostrar_reporte(combustible, peajes, gastos, tope):
 
 def main():
     #Datos de entrada
+    dias=["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]
     combustible=[1500.50, 1750.00, 1600.75, 1900.20, 1500.00, 1300.30, 900.00]
     peajes=[350.00, 460.00, 375.00, 440.00, 390.00, 320.00, 250.00]
     tope_diario=2000.00
@@ -65,6 +61,5 @@ def main():
     # Proceso
     gastos=calcular_gastos_diarios(combustible, peajes)
     mostrar_reporte(combustible, peajes, gastos, tope_diario)
-
 
 main()
