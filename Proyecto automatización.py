@@ -24,7 +24,7 @@ def detectar_alertas(gastos, tope):
             excesos[i] = gastos[i] - tope
     return excesos
 
-def mostrar_reporte(combustible, peajes, gastos, tope):
+def mostrar_reporte(dias,combustible, peajes, gastos, tope):
     excesos =detectar_alertas(gastos, tope)
 
     #Contar cuántos días superaron el tope
@@ -60,6 +60,6 @@ def main():
 
     # Proceso
     gastos=calcular_gastos_diarios(combustible, peajes)
-    mostrar_reporte(combustible, peajes, gastos, tope_diario)
+    mostrar_reporte(dias,combustible, peajes, gastos, tope_diario)
 
 main()
